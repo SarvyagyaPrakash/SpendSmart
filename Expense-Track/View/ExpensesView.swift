@@ -50,12 +50,18 @@ struct ExpensesView: View {
     var body: some View {
         NavigationStack {
             expensesList                           // ⬅ extracted List
-                .navigationTitle("Expenses")
+                #if os(iOS)
                 .searchable(
                     text: $searchText,
                     placement: .navigationBarDrawer,
                     prompt: Text("Search")
                 )
+                #else
+                .searchable(
+                    text: $searchText,
+                    prompt: Text("Search")
+                )
+                #endif
                 .overlay { emptyStateView }        // ⬅ extracted overlay
                 .toolbar { toolbarContent }        // ⬅ extracted toolbar
         }
@@ -101,7 +107,13 @@ struct ExpensesView: View {
 
     // MARK: - Toolbar
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: {
+#if os(iOS)
+            .topBarTrailing
+#else
+            .primaryAction
+#endif
+        }()) {
             Button {
                 addExpense.toggle()
             } label: {

@@ -66,6 +66,16 @@ struct CategoriesView: View {
                 }
             }
             .toolbar {
+                #if os(macOS)
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        addCategory.toggle()
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title3)
+                    }
+                }
+                #else
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         addCategory.toggle()
@@ -74,6 +84,7 @@ struct CategoriesView: View {
                             .font(.title3)
                     }
                 }
+                #endif
             }
             .sheet(isPresented: $addCategory) {
                 categoryName = ""
@@ -85,15 +96,37 @@ struct CategoriesView: View {
                         }
                     }
                     .navigationTitle("Category Name")
+                    #if !os(macOS)
                     .navigationBarTitleDisplayMode(.inline)
+                    #endif
                     .toolbar {
+                        #if os(macOS)
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel") {
+                                addCategory = false
+                            }
+                            .tint(.red)
+                        }
+                        #else
                         ToolbarItem(placement: .topBarLeading) {
                             Button("Cancel") {
                                 addCategory = false
                             }
                             .tint(.red)
                         }
+                        #endif
 
+                        #if os(macOS)
+                        ToolbarItem(placement: .primaryAction) {
+                            Button("Add") {
+                                let category = Category(categoryName: categoryName)
+                                context.insert(category)
+                                categoryName = ""
+                                addCategory = false
+                            }
+                            .disabled(categoryName.isEmpty)
+                        }
+                        #else
                         ToolbarItem(placement: .topBarTrailing) {
                             Button("Add") {
                                 let category = Category(categoryName: categoryName)
@@ -103,6 +136,7 @@ struct CategoriesView: View {
                             }
                             .disabled(categoryName.isEmpty)
                         }
+                        #endif
                     }
                 }
                 .presentationDetents([.height(180)])

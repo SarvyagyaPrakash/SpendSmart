@@ -29,7 +29,9 @@ struct AddExpenseView: View {
                         Text("₹")
                             .fontWeight(.semibold)
                         TextField("0.00", value: $amount, format: .number.precision(.fractionLength(0...2)))
-                            .keyboardType(.numberPad)
+                            #if os(iOS)
+                            .keyboardType(UIKeyboardType.decimalPad)
+                            #endif
                     }
                 }
                 
@@ -53,8 +55,11 @@ struct AddExpenseView: View {
                 }
             }
             .navigationTitle("Add Expense")
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
+                #if os(iOS)
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") {
                         dismiss()
@@ -65,6 +70,19 @@ struct AddExpenseView: View {
                     Button("Add", action: addExpense)
                         .disabled(isADDButtonDisabled)
                 }
+                #else
+                // macOS toolbar placements
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") {
+                        dismiss()
+                    }
+                    .tint(.red)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add", action: addExpense)
+                        .disabled(isADDButtonDisabled)
+                }
+                #endif
             }
         }
     }
